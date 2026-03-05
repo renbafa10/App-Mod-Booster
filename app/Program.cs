@@ -1,3 +1,4 @@
+using ExpenseManagement.Models;
 using ExpenseManagement.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +23,8 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddSingleton<IDummyDataService, DummyDataService>();
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.Configure<GenAISettings>(builder.Configuration.GetSection("OpenAI"));
 
 var app = builder.Build();
 

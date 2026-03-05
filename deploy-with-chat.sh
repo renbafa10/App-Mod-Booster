@@ -88,8 +88,9 @@ if [ -n "$OPENAI_ENDPOINT" ] && [ "$OPENAI_ENDPOINT" != "" ]; then
     --name $APP_SERVICE_NAME \
     --resource-group $RESOURCE_GROUP \
     --settings \
-      "AzureOpenAI__Endpoint=$OPENAI_ENDPOINT" \
-      "AzureOpenAI__ModelName=$OPENAI_MODEL_NAME" \
+      "OpenAI__Endpoint=$OPENAI_ENDPOINT" \
+      "OpenAI__DeploymentName=$OPENAI_MODEL_NAME" \
+      "ManagedIdentityClientId=$MANAGED_IDENTITY_CLIENT_ID" \
       "AzureSearch__Endpoint=$SEARCH_ENDPOINT" \
     --output none
   echo "  ✓ GenAI settings configured"
