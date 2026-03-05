@@ -1,0 +1,119 @@
+@page
+@model ExpenseManagement.Pages.Expenses.ReviewModel
+@{
+    ViewData["Title"] = Model.Expense != null ? $"Review Expense #{Model.Expense.ExpenseId}" : "Expense Not Found";
+}
+
+@section ErrorBanner {
+    @await Html.PartialAsync("_ErrorBanner", Model.ErrorMessage ?? string.Empty)
+}
+
+<div class="page-header">
+    <div>
+        <a href="/Index" class="breadcrumb-link">← Dashboard</a>
+        <h1 class="page-title">Review Expense</h1>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (Model.Expense == null)
+{
+    <div class="card">
+        <div class="card-body empty-state">
+            <p>Expense not found.</p>
+            <a href="/Index" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+    </div>
+}
+else
+{
+    var expense = Model.Expense;
+
+    <div class="card form-card">
+        <div class="card-header">
+            <div class="card-header-flex">
+                <h2 class="card-title">Expense #@expense.ExpenseId</h2>
+                <span class="status-badge status-@expense.StatusName.ToLower()">@expense.StatusName</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <dl class="details-list">
+                <div class="detail-row">
+                    <dt>Employee</dt>
+                    <dd>@expense.UserName <span class="detail-sub">@expense.UserEmail</span></dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Category</dt>
+                    <dd>@expense.CategoryName</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Amount</dt>
+                    <dd class="amount-large">£@expense.AmountPounds.ToString("N2")</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Expense Date</dt>
+                    <dd>@expense.ExpenseDate.ToString("dd MMMM yyyy")</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Submitted</dt>
+                    <dd>@(expense.SubmittedAt?.ToString("dd MMMM yyyy HH:mm") ?? "—")</dd>
+                </div>
+                <div class="detail-row detail-row-full">
+                    <dt>Description</dt>
+                    <dd>@(expense.Description ?? "—")</dd>
+                </div>
+                @if (!string.IsNullOrEmpty(expense.ReceiptFile))
+                {
+                    <div class="detail-row">
+                        <dt>Receipt</dt>
+                        <dd><span class="receipt-ref">@expense.ReceiptFile</span></dd>
+                    </div>
+                }
+            </dl>
+
+            @if (expense.StatusName == "Submitted")
+            {
+                <div class="review-actions">
+                    <h3 class="review-title">Manager Decision</h3>
+                    <form method="post" class="review-form">
+                        <input type="hidden" asp-for="ExpenseId" value="@expense.ExpenseId" />
+
+                        <div class="form-group">
+                            <label asp-for="ReviewerId" class="form-label">Reviewing Manager</label>
+                            <select asp-for="ReviewerId" class="form-select" asp-items="Model.ManagerSelectList">
+                                <option value="">-- Select Manager --</option>
+                            </select>
+                        </div>
+
+                        <div class="review-buttons">
+                            <button type="submit" asp-page-handler="Approve"
+                                    class="btn btn-success btn-lg">
+                                ✓ Approve
+                            </button>
+                            <button type="submit" asp-page-handler="Reject"
+                                    class="btn btn-danger btn-lg">
+                                ✗ Reject
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="review-complete">
+                    <p>This expense has already been <strong>@expense.StatusName.ToLower()</strong>
+                       @if (expense.ReviewedByName != null)
+                       { <span>by @expense.ReviewedByName</span> }
+                       @if (expense.ReviewedAt.HasValue)
+                       { <span>on @expense.ReviewedAt.Value.ToString("dd MMM yyyy")</span> }
+                    </p>
+                    <a href="/Index" class="btn btn-ghost">Back to Dashboard</a>
+                </div>
+            }
+        </div>
+    </div>
+}

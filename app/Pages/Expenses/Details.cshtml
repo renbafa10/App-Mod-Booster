@@ -1,0 +1,111 @@
+@page
+@model ExpenseManagement.Pages.Expenses.DetailsModel
+@{
+    ViewData["Title"] = Model.Expense != null ? $"Expense #{Model.Expense.ExpenseId}" : "Expense Not Found";
+}
+
+@section ErrorBanner {
+    @await Html.PartialAsync("_ErrorBanner", Model.ErrorMessage ?? string.Empty)
+}
+
+<div class="page-header">
+    <div>
+        <a href="/Index" class="breadcrumb-link">← Dashboard</a>
+        <h1 class="page-title">Expense Details</h1>
+    </div>
+    @if (Model.Expense?.StatusName == "Submitted")
+    {
+        <a href="/Expenses/Review?id=@Model.Expense.ExpenseId" class="btn btn-warning">Review This Expense</a>
+    }
+</div>
+
+@if (Model.Expense == null)
+{
+    <div class="card">
+        <div class="card-body empty-state">
+            <p>Expense not found.</p>
+            <a href="/Index" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+    </div>
+}
+else
+{
+    var expense = Model.Expense;
+
+    <div class="details-grid">
+        <div class="card details-main">
+            <div class="card-header">
+                <h2 class="card-title">Expense #@expense.ExpenseId</h2>
+                <span class="status-badge status-@expense.StatusName.ToLower()">@expense.StatusName</span>
+            </div>
+            <div class="card-body">
+                <dl class="details-list">
+                    <div class="detail-row">
+                        <dt>Employee</dt>
+                        <dd>@expense.UserName <span class="detail-sub">@expense.UserEmail</span></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Category</dt>
+                        <dd>@expense.CategoryName</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Amount</dt>
+                        <dd class="amount-large">£@expense.AmountPounds.ToString("N2") <span class="detail-sub">@expense.Currency</span></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Expense Date</dt>
+                        <dd>@expense.ExpenseDate.ToString("dd MMMM yyyy")</dd>
+                    </div>
+                    <div class="detail-row detail-row-full">
+                        <dt>Description</dt>
+                        <dd>@(expense.Description ?? "—")</dd>
+                    </div>
+                    @if (!string.IsNullOrEmpty(expense.ReceiptFile))
+                    {
+                        <div class="detail-row">
+                            <dt>Receipt</dt>
+                            <dd><span class="receipt-ref">@expense.ReceiptFile</span></dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="card details-sidebar">
+            <div class="card-header">
+                <h3 class="card-title">Timeline</h3>
+            </div>
+            <div class="card-body">
+                <ul class="timeline">
+                    <li class="timeline-item">
+                        <span class="timeline-dot dot-created"></span>
+                        <div>
+                            <div class="timeline-label">Created</div>
+                            <div class="timeline-date">@expense.CreatedAt.ToString("dd MMM yyyy HH:mm")</div>
+                        </div>
+                    </li>
+                    @if (expense.SubmittedAt.HasValue)
+                    {
+                        <li class="timeline-item">
+                            <span class="timeline-dot dot-submitted"></span>
+                            <div>
+                                <div class="timeline-label">Submitted</div>
+                                <div class="timeline-date">@expense.SubmittedAt.Value.ToString("dd MMM yyyy HH:mm")</div>
+                            </div>
+                        </li>
+                    }
+                    @if (expense.ReviewedAt.HasValue)
+                    {
+                        <li class="timeline-item">
+                            <span class="timeline-dot @(expense.StatusName == "Approved" ? "dot-approved" : "dot-rejected")"></span>
+                            <div>
+                                <div class="timeline-label">@expense.StatusName by @(expense.ReviewedByName ?? "Manager")</div>
+                                <div class="timeline-date">@expense.ReviewedAt.Value.ToString("dd MMM yyyy HH:mm")</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+}

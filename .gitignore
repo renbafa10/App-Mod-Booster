@@ -1,0 +1,15 @@
+# Build outputs
+app/bin/
+app/obj/
+
+# User-specific files
+*.user
+*.suo
+.vs/
+
+# Environment / secrets
+appsettings.Development.json
+
+# OS files
+.DS_Store
+Thumbs.db

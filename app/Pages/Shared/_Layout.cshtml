@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Expense Management</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav-container">
+            <a href="/Index" class="nav-brand">
+                <span class="brand-icon">💼</span>
+                <span class="brand-text">Expense Management</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="/Index" class="nav-link">Dashboard</a></li>
+                <li><a href="/Expenses/Create" class="nav-link nav-link-primary">+ New Expense</a></li>
+                <li><a href="/swagger" class="nav-link" target="_blank">API Docs</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        @RenderSection("ErrorBanner", required: false)
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p>&copy; @DateTime.UtcNow.Year Expense Management System &mdash; Azure Cloud Native</p>
+        </div>
+    </footer>
+</body>
+</html>

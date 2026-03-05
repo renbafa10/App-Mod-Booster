@@ -1,0 +1,23 @@
+@model string
+
+@if (!string.IsNullOrEmpty(Model))
+{
+    <div class="error-banner" role="alert">
+        <div class="error-banner-content">
+            <span class="error-banner-icon">⚠️</span>
+            <div class="error-banner-text">
+                <strong>Database connection unavailable</strong> &mdash; displaying demo data.
+                <details class="error-details">
+                    <summary>Error details</summary>
+                    <pre class="error-pre">@Model</pre>
+                </details>
+                <p class="error-hint">
+                    For local development, set the connection string to use
+                    <code>Authentication=Active Directory Default</code> and sign in with <code>az login</code>.
+                    In Azure, ensure the Managed Identity is granted access and
+                    <code>User Id=&lt;client-id&gt;</code> is set correctly.
+                </p>
+            </div>
+        </div>
+    </div>
+}

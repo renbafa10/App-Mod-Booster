@@ -1,0 +1,138 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@section ErrorBanner {
+    @await Html.PartialAsync("_ErrorBanner", Model.ErrorMessage ?? string.Empty)
+}
+
+<div class="page-header">
+    <h1 class="page-title">Expense Dashboard</h1>
+    <a href="/Expenses/Create" class="btn btn-primary">+ Submit Expense</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">@Model.Expenses.Count()</div>
+        <div class="stat-label">Total Expenses</div>
+    </div>
+    <div class="stat-card stat-card-warning">
+        <div class="stat-value">@Model.Expenses.Count(e => e.StatusName == "Submitted")</div>
+        <div class="stat-label">Awaiting Review</div>
+    </div>
+    <div class="stat-card stat-card-success">
+        <div class="stat-value">@Model.Expenses.Count(e => e.StatusName == "Approved")</div>
+        <div class="stat-label">Approved</div>
+    </div>
+    <div class="stat-card stat-card-info">
+        <div class="stat-value">£@Model.Expenses.Where(e => e.StatusName == "Approved").Sum(e => e.AmountPounds).ToString("N2")</div>
+        <div class="stat-label">Total Approved</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Expenses</h2>
+    </div>
+    <div class="card-body">
+        <form method="get" class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="statusFilter" class="filter-label">Status</label>
+                    <select id="statusFilter" name="statusId" class="filter-select">
+                        <option value="">All Statuses</option>
+                        @foreach (var status in Model.Statuses)
+                        {
+                            <option value="@status.StatusId" selected="@(Model.Filter.StatusId == status.StatusId)">@status.StatusName</option>
+                        }
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="userFilter" class="filter-label">User</label>
+                    <select id="userFilter" name="userId" class="filter-select">
+                        <option value="">All Users</option>
+                        @foreach (var user in Model.Users)
+                        {
+                            <option value="@user.UserId" selected="@(Model.Filter.UserId == user.UserId)">@user.UserName</option>
+                        }
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="dateFrom" class="filter-label">From</label>
+                    <input type="date" id="dateFrom" name="dateFrom" class="filter-input"
+                           value="@Model.Filter.DateFrom?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="filter-group">
+                    <label for="dateTo" class="filter-label">To</label>
+                    <input type="date" id="dateTo" name="dateTo" class="filter-input"
+                           value="@Model.Filter.DateTo?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-secondary">Filter</button>
+                    <a href="/Index" class="btn btn-ghost">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        @if (!Model.Expenses.Any())
+        {
+            <div class="empty-state">
+                <p>No expenses found matching your criteria.</p>
+                <a href="/Expenses/Create" class="btn btn-primary">Submit your first expense</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Employee</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Submitted</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var expense in Model.Expenses)
+                        {
+                            <tr>
+                                <td class="expense-id">#@expense.ExpenseId</td>
+                                <td>
+                                    <div class="user-cell">
+                                        <span class="user-name">@expense.UserName</span>
+                                        <span class="user-email">@expense.UserEmail</span>
+                                    </div>
+                                </td>
+                                <td>@expense.CategoryName</td>
+                                <td class="amount-cell">£@expense.AmountPounds.ToString("N2")</td>
+                                <td>@expense.ExpenseDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <span class="status-badge status-@expense.StatusName.ToLower()">
+                                        @expense.StatusName
+                                    </span>
+                                </td>
+                                <td>@(expense.SubmittedAt?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a href="/Expenses/Details?id=@expense.ExpenseId" class="btn btn-sm btn-ghost">View</a>
+                                        @if (expense.StatusName == "Submitted")
+                                        {
+                                            <a href="/Expenses/Review?id=@expense.ExpenseId" class="btn btn-sm btn-warning">Review</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
