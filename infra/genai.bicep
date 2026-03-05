@@ -46,7 +46,7 @@ resource search 'Microsoft.Search/searchServices@2023-11-01' = {
   name: searchName
   location: location
   sku: {
-    name: 'standard'
+    name: 'basic'
   }
   properties: {
     replicaCount: 1
