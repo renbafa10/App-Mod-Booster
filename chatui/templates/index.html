@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense Assistant</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: #1a1f36;
+            color: #fff;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        header .icon { font-size: 1.5rem; }
+        header h1 { font-size: 1.1rem; font-weight: 600; }
+        header p  { font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+        .header-text { flex: 1; }
+        .clear-btn {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #fff;
+            padding: 0.35rem 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            transition: background 0.15s;
+        }
+        .clear-btn:hover { background: rgba(255,255,255,0.22); }
+
+        /* Chat area */
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .message {
+            max-width: 72%;
+            display: flex;
+            flex-direction: column;
+        }
+        .message.user     { align-self: flex-end; align-items: flex-end; }
+        .message.assistant{ align-self: flex-start; align-items: flex-start; }
+
+        .bubble {
+            padding: 0.65rem 1rem;
+            border-radius: 1.1rem;
+            line-height: 1.5;
+            font-size: 0.92rem;
+            word-break: break-word;
+        }
+        .message.user .bubble {
+            background: #4f6ef7;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .message.assistant .bubble {
+            background: #fff;
+            color: #212529;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        /* Rendered HTML inside assistant bubble */
+        .bubble p  { margin-bottom: 0.4rem; }
+        .bubble p:last-child { margin-bottom: 0; }
+        .bubble ul { padding-left: 1.3rem; margin-bottom: 0.4rem; }
+        .bubble li { margin-bottom: 0.15rem; }
+
+        .msg-time {
+            font-size: 0.7rem;
+            color: #adb5bd;
+            margin-top: 3px;
+        }
+
+        /* Typing indicator */
+        .typing-indicator .bubble {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 0.75rem 1rem;
+        }
+        .dot {
+            width: 8px; height: 8px;
+            background: #adb5bd;
+            border-radius: 50%;
+            animation: bounce 1.2s infinite;
+        }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* Input bar */
+        #input-area {
+            background: #fff;
+            border-top: 1px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+        #user-input {
+            flex: 1;
+            border: 1px solid #ced4da;
+            border-radius: 1.25rem;
+            padding: 0.6rem 1rem;
+            font-size: 0.92rem;
+            resize: none;
+            outline: none;
+            line-height: 1.4;
+            max-height: 120px;
+            overflow-y: auto;
+            transition: border-color 0.15s;
+        }
+        #user-input:focus { border-color: #4f6ef7; }
+
+        #send-btn {
+            background: #4f6ef7;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+        #send-btn:hover:not(:disabled) { background: #3a55d4; }
+        #send-btn:disabled { background: #a0aec0; cursor: not-allowed; }
+
+        /* Welcome message */
+        .welcome {
+            text-align: center;
+            color: #868e96;
+            font-size: 0.88rem;
+            padding: 2rem 0;
+        }
+        .welcome .icon { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="icon">💬</span>
+    <div class="header-text">
+        <h1>Expense Assistant</h1>
+        <p>Powered by Azure OpenAI</p>
+    </div>
+    <button class="clear-btn" onclick="clearChat()">Clear chat</button>
+</header>
+
+<div id="chat-messages">
+    <div class="welcome">
+        <span class="icon">🧾</span>
+        Ask me about expenses, pending approvals, or to create a new expense claim.
+    </div>
+</div>
+
+<div id="input-area">
+    <textarea id="user-input" rows="1" placeholder="Ask about expenses…"></textarea>
+    <button id="send-btn" onclick="sendMessage()" title="Send">&#9658;</button>
+</div>
+
+<script>
+    const messagesEl = document.getElementById('chat-messages');
+    const inputEl    = document.getElementById('user-input');
+    const sendBtn    = document.getElementById('send-btn');
+
+    function formatTime(d) {
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function appendMessage(role, content, isHtml = false) {
+        const wrapper = document.createElement('div');
+        wrapper.className = `message ${role}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        if (isHtml) {
+            bubble.innerHTML = content; // content is already sanitised server-side
+        } else {
+            bubble.textContent = content;
+        }
+
+        const time = document.createElement('span');
+        time.className = 'msg-time';
+        time.textContent = formatTime(new Date());
+
+        wrapper.appendChild(bubble);
+        wrapper.appendChild(time);
+        messagesEl.appendChild(wrapper);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return wrapper;
+    }
+
+    function showTyping() {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'message assistant typing-indicator';
+        wrapper.id = 'typing';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+        wrapper.appendChild(bubble);
+        messagesEl.appendChild(wrapper);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function hideTyping() {
+        document.getElementById('typing')?.remove();
+    }
+
+    async function sendMessage() {
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        inputEl.value = '';
+        inputEl.style.height = 'auto';
+        sendBtn.disabled = true;
+
+        appendMessage('user', text, false);
+        showTyping();
+
+        try {
+            const resp = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text }),
+            });
+            const data = await resp.json();
+            hideTyping();
+            appendMessage('assistant', data.response || data.error || 'No response.', true);
+        } catch (err) {
+            hideTyping();
+            appendMessage('assistant', `<p>Error: ${err.message}</p>`, true);
+        } finally {
+            sendBtn.disabled = false;
+            inputEl.focus();
+        }
+    }
+
+    async function clearChat() {
+        await fetch('/clear', { method: 'POST' });
+        messagesEl.innerHTML = `
+            <div class="welcome">
+                <span class="icon">🧾</span>
+                Ask me about expenses, pending approvals, or to create a new expense claim.
+            </div>`;
+    }
+
+    // Send on Enter (Shift+Enter for new line)
+    inputEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // Auto-resize textarea
+    inputEl.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+</script>
+</body>
+</html>

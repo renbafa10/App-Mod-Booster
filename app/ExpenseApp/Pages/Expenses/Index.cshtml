@@ -1,0 +1,114 @@
+@page
+@model ExpenseApp.Pages.Expenses.IndexModel
+@{
+    ViewData["Title"] = "Expenses";
+}
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show d-flex align-items-start" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+        <div>
+            <strong>Database unavailable – showing sample data.</strong><br />
+            <small class="text-muted">@Model.ErrorMessage</small>
+        </div>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-semibold mb-0">Expenses</h2>
+        <p class="text-muted mb-0">All expense claims</p>
+    </div>
+    <a asp-page="/Expenses/Add" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Add Expense
+    </a>
+</div>
+
+<!-- Filter -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" id="filterInput" class="form-control border-start-0"
+                   placeholder="Filter by category, status, description…" />
+        </div>
+    </div>
+</div>
+
+<!-- Expenses Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="expensesTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="text-end">Amount (GBP)</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var expense in Model.Expenses)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@expense.ExpenseDate.ToString("dd MMM yyyy")</td>
+                            <td>@expense.CategoryName</td>
+                            <td class="text-truncate" style="max-width:220px;" title="@expense.Description">
+                                @expense.Description
+                            </td>
+                            <td class="text-end fw-semibold">£@expense.AmountGBP.ToString("0.00")</td>
+                            <td>
+                                @{
+                                    var badgeClass = expense.StatusName switch {
+                                        "Approved"  => "bg-success",
+                                        "Submitted" => "bg-warning text-dark",
+                                        "Rejected"  => "bg-danger",
+                                        _           => "bg-secondary"
+                                    };
+                                }
+                                <span class="badge rounded-pill @badgeClass">@expense.StatusName</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (expense.StatusName == "Draft")
+                                {
+                                    <form method="post" asp-page-handler="Submit" class="d-inline">
+                                        <input type="hidden" name="expenseId" value="@expense.ExpenseId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-send me-1"></i>Submit
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Expenses.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No expenses found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('filterInput').addEventListener('keyup', function () {
+    const filter = this.value.toLowerCase();
+    document.querySelectorAll('#expensesTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+    });
+});
+</script>
+}
