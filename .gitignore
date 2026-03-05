@@ -12,3 +12,8 @@ chatui/__pycache__/
 *.bak
 *.orig
 chatui.log
+
+# Node (used only for local Bootstrap bundling)
+node_modules/
+package.json
+package-lock.json

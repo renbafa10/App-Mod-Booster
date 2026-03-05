@@ -2,11 +2,20 @@
 app.py – Flask Chat UI for the Expense Management System.
 """
 
+import os
+import secrets
+
 from flask import Flask, render_template, request, jsonify, session
 from chat_service import chat
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "expense-chat-secret-key-change-in-prod")
+
+_flask_secret = os.environ.get("FLASK_SECRET_KEY")
+if not _flask_secret:
+    # Generate a random key per process start (sessions won't persist across restarts
+    # in dev, but this is safe – set FLASK_SECRET_KEY env var in production).
+    _flask_secret = secrets.token_hex(32)
+app.secret_key = _flask_secret
 
 
 @app.route("/")
@@ -47,6 +56,5 @@ def clear_history():
 
 
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 5001))
     app.run(host="0.0.0.0", port=port)
