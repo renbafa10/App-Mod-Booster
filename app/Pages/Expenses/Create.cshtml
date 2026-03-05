@@ -1,0 +1,86 @@
+@page
+@model ExpenseManagement.Pages.Expenses.CreateModel
+@{
+    ViewData["Title"] = "Submit Expense";
+}
+
+@section ErrorBanner {
+    @await Html.PartialAsync("_ErrorBanner", Model.ErrorMessage ?? string.Empty)
+}
+
+<div class="page-header">
+    <div>
+        <a href="/Index" class="breadcrumb-link">← Dashboard</a>
+        <h1 class="page-title">Submit New Expense</h1>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-header">
+        <h2 class="card-title">Expense Details</h2>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="Input.UserId" class="form-label">Employee</label>
+                    <select asp-for="Input.UserId" class="form-select" asp-items="Model.UserSelectList">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                    <span asp-validation-for="Input.UserId" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.CategoryId" class="form-label">Category</label>
+                    <select asp-for="Input.CategoryId" class="form-select" asp-items="Model.CategorySelectList">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                    <span asp-validation-for="Input.CategoryId" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Input.ExpenseDate" class="form-label">Expense Date</label>
+                    <input asp-for="Input.ExpenseDate" type="date" class="form-input" />
+                    <span asp-validation-for="Input.ExpenseDate" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="amountPounds" class="form-label">Amount (£)</label>
+                    <input type="number" id="amountPounds" name="amountPounds" step="0.01" min="0.01"
+                           class="form-input" placeholder="0.00"
+                           value="@(Model.Input.AmountMinor > 0 ? (Model.Input.AmountMinor / 100m).ToString("F2") : "")" />
+                    <input asp-for="Input.AmountMinor" type="hidden" id="amountMinorHidden" />
+                    <span asp-validation-for="Input.AmountMinor" class="field-error"></span>
+                </div>
+
+                <div class="form-group form-group-full">
+                    <label asp-for="Input.Description" class="form-label">Description</label>
+                    <textarea asp-for="Input.Description" class="form-textarea" rows="3"
+                              placeholder="Describe the business purpose of this expense..."></textarea>
+                    <span asp-validation-for="Input.Description" class="field-error"></span>
+                </div>
+
+                <div class="form-group form-group-full">
+                    <label asp-for="Input.ReceiptFile" class="form-label">Receipt Reference <span class="optional">(optional)</span></label>
+                    <input asp-for="Input.ReceiptFile" type="text" class="form-input"
+                           placeholder="/receipts/filename.jpg" />
+                    <span asp-validation-for="Input.ReceiptFile" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create Expense</button>
+                <a href="/Index" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function () {
+        const pounds = parseFloat(document.getElementById('amountPounds').value) || 0;
+        document.getElementById('amountMinorHidden').value = Math.round(pounds * 100);
+    });
+</script>
