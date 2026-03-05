@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Expense Management</title>
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="d-flex flex-column">
+            <div class="sidebar-header">
+                <i class="bi bi-receipt-cutoff me-2"></i>
+                <span>ExpenseApp</span>
+            </div>
+            <ul class="nav flex-column flex-grow-1 px-2">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Index" ? "active" : "")"
+                       asp-page="/Index">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Expenses") == true ? "active" : "")"
+                       asp-page="/Expenses/Index">
+                        <i class="bi bi-list-ul me-2"></i>My Expenses
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString() == "/Expenses/Add" ? "active" : "")"
+                       asp-page="/Expenses/Add">
+                        <i class="bi bi-plus-circle me-2"></i>Add Expense
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Approve") == true ? "active" : "")"
+                       asp-page="/Approve/Index">
+                        <i class="bi bi-check2-circle me-2"></i>Approve Expenses
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer px-3 py-3">
+                <a href="/swagger" target="_blank" class="nav-link text-muted small">
+                    <i class="bi bi-code-slash me-1"></i>API Docs
+                </a>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="page-content" class="flex-grow-1">
+            <nav class="navbar navbar-light bg-white border-bottom px-4 py-2 topbar">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <span class="navbar-text ms-auto text-muted small">
+                    <i class="bi bi-building me-1"></i>Expense Management System
+                </span>
+            </nav>
+
+            <main class="p-4">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

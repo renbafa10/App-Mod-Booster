@@ -1,0 +1,118 @@
+@page
+@model ExpenseApp.Pages.Approve.IndexModel
+@{
+    ViewData["Title"] = "Approve Expenses";
+}
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show d-flex align-items-start" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+        <div>
+            <strong>Database unavailable – showing sample data.</strong><br />
+            <small class="text-muted">@Model.ErrorMessage</small>
+        </div>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-semibold mb-0">Approve Expenses</h2>
+        <p class="text-muted mb-0">Review submitted expenses awaiting approval</p>
+    </div>
+    <span class="badge bg-warning text-dark fs-6">@Model.PendingExpenses.Count pending</span>
+</div>
+
+<!-- Filter -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0">
+                <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" id="filterInput" class="form-control border-start-0"
+                   placeholder="Filter by employee, category, description…" />
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="approveTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Employee</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="text-end">Amount (GBP)</th>
+                        <th>Submitted</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var expense in Model.PendingExpenses)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@expense.ExpenseDate.ToString("dd MMM yyyy")</td>
+                            <td>@expense.UserName</td>
+                            <td>@expense.CategoryName</td>
+                            <td class="text-truncate" style="max-width:200px;" title="@expense.Description">
+                                @expense.Description
+                            </td>
+                            <td class="text-end fw-semibold">£@expense.AmountGBP.ToString("0.00")</td>
+                            <td class="text-nowrap text-muted small">
+                                @(expense.SubmittedAt?.ToString("dd MMM yyyy") ?? "—")
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" asp-page-handler="Approve" class="d-inline">
+                                    <input type="hidden" name="expenseId" value="@expense.ExpenseId" />
+                                    <input type="hidden" name="reviewedBy" value="@Model.ManagerId" />
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-lg me-1"></i>Approve
+                                    </button>
+                                </form>
+                                <form method="post" asp-page-handler="Reject" class="d-inline ms-1">
+                                    <input type="hidden" name="expenseId" value="@expense.ExpenseId" />
+                                    <input type="hidden" name="reviewedBy" value="@Model.ManagerId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-lg me-1"></i>Reject
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.PendingExpenses.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No pending expenses to review.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('filterInput').addEventListener('keyup', function () {
+    const filter = this.value.toLowerCase();
+    document.querySelectorAll('#approveTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+    });
+});
+</script>
+}

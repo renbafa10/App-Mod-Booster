@@ -1,0 +1,19 @@
+# Build outputs
+app/ExpenseApp/bin/
+app/ExpenseApp/obj/
+app/ExpenseApp/publish/
+
+# Python
+__pycache__/
+*.pyc
+chatui/__pycache__/
+
+# Local dev
+*.bak
+*.orig
+chatui.log
+
+# Node (used only for local Bootstrap bundling)
+node_modules/
+package.json
+package-lock.json
